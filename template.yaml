@@ -1,0 +1,117 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Image service - API Gateway + Lambda + DynamoDB + S3 (Clean Architecture)
+
+Parameters:
+  StageName:
+    Type: String
+    Default: v1
+  ImagesBucketName:
+    Type: String
+    Default: images-bucket
+  ImagesTableName:
+    Type: String
+    Default: images-table
+
+Globals:
+  Function:
+    Runtime: python3.11
+    MemorySize: 512
+    Timeout: 20
+    Tracing: Active
+    Environment:
+      Variables:
+        AWS_REGION: !Ref AWS::Region
+        S3_BUCKET: !Ref ImagesBucketName
+        DDB_TABLE: !Ref ImagesTableName
+        LOG_LEVEL: INFO
+        LOCALSTACK: "1"
+        LOCALSTACK_ENDPOINT: "http://host.docker.internal:4566"
+        AWS_ACCESS_KEY_ID: "test"
+        AWS_SECRET_ACCESS_KEY: "test"
+        AWS_SESSION_TOKEN: "test"
+    Architectures:
+      - arm64
+
+Resources:
+  ImagesBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: !Ref ImagesBucketName
+
+  ImagesTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      TableName: !Ref ImagesTableName
+      BillingMode: PAYPERREQUEST
+      AttributeDefinitions:
+        - AttributeName: image_id
+          AttributeType: S
+        - AttributeName: user_id
+          AttributeType: S
+      KeySchema:
+        - AttributeName: image_id
+          KeyType: HASH
+      GlobalSecondaryIndexes:
+        - IndexName: user_id-index
+          KeySchema:
+            - AttributeName: user_id
+              KeyType: HASH
+          Projection:
+            ProjectionType: ALL
+
+  ImageApi:
+    Type: AWS::Serverless::Api
+    Properties:
+      StageName: !Ref StageName
+      DefinitionUri: openapi.yaml
+      TracingEnabled: true
+
+  ImagesFunctionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement:
+          - Effect: Allow
+            Principal: { Service: lambda.amazonaws.com }
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: S3LeastPrivilege
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                  - s3:GetObject
+                  - s3:DeleteObject
+                Resource: !Sub "arn:aws:s3:::${ImagesBucketName}/*"
+        - PolicyName: DynamoLeastPrivilege
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action:
+                  - dynamodb:PutItem
+                  - dynamodb:GetItem
+                  - dynamodb:DeleteItem
+                  - dynamodb:Scan
+                  - dynamodb:Query
+                Resource:
+                  - !GetAtt ImagesTable.Arn
+                  - !Sub "${ImagesTable.Arn}/index/user_id-index"
+
+  ImagesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      CodeUri: src/
+      Handler: handlers.images.lambda_handler
+      Role: !GetAtt ImagesFunctionRole.Arn
+      Events:
+        Any:
+          Type: Api
+          Properties:
+            RestApiId: !Ref ImageApi
+            Path: /{proxy+}
+            Method: any

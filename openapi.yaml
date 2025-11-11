@@ -1,0 +1,55 @@
+openapi: 3.0.3
+info:
+  title: MontyCloud Image Service
+  version: 1.0.0
+servers:
+  - url: /v1
+paths:
+  /images:
+    post:
+      summary: Upload image with metadata (base64 JSON)
+      operationId: uploadImage
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadRequest'
+      responses:
+        '201':
+          description: Created
+    get:
+      summary: List images
+      operationId: listImages
+      responses:
+        '200':
+          description: OK
+  /images/{image_id}:
+    get:
+      summary: Get image
+      responses:
+        '200':
+          description: OK
+    delete:
+      summary: Delete image
+      responses:
+        '204':
+          description: No Content
+components:
+  schemas:
+    UploadRequest:
+      type: object
+      required: [filename, content_type, user_id, data_base64]
+      properties:
+        filename: { type: string }
+        content_type: { type: string }
+        user_id: { type: string }
+        tags:
+          type: array
+          items: { type: string }
+        client_request_id: { type: string }
+        data_base64: { type: string }
+    ImageItem:
+      type: object
+      properties:
+        image_id: { type: string }

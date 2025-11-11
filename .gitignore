@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+.eggs/
+build/
+dist/
+.Python
+.venv/
+venv/
+ENV/
+env/
+.python-version
+
+# Testing/coverage
+.pytest_cache/
+.tox/
+.nox/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Editors/IDE/Localstack
+.vscode/
+.idea/
+.aws-sam/
+.localstack/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Local environment/config
+# .env
+# .env.*
+# env.json
+
+# Tooling caches
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Project-specific
+src/montycloud_image_service.egg-info/
+*.png
+Coding Exercise - Lead Platform Engineer.pdf
+payload.json

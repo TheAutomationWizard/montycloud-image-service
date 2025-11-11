@@ -1,0 +1,40 @@
+# Don't send git metadata
+.git
+.gitignore
+
+# Venvs and caches
+.venv
+venv
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.cache/
+
+# Build artefacts
+build
+dist
+*.egg-info
+.eggs
+
+# Local config and secrets
+.env
+.env.*
+env.json
+
+# IDE/OS
+.vscode
+.idea
+.DS_Store
+Thumbs.db
+
+# Test and docs not needed in runtime image
+tests/
+SUBMISSION_NOTE.md
+Coding Exercise - Lead Platform Engineer.pdf
+sample.png
+
+# Dev-only scripts
+scripts/
+
+
